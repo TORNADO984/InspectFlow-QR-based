@@ -1,0 +1,60 @@
+{
+  "name": "inspectflow",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "overrides": {
+    "effect": "3.22.1"
+  },
+  "scripts": {
+    "env:setup": "node scripts/setup-env.mjs",
+    "format": "prettier --write src worker scripts tests prisma/seed.ts *.json *.ts *.mjs README.md",
+    "dev": "next dev --webpack --hostname 0.0.0.0",
+    "build": "prisma generate && next build --webpack",
+    "start": "next start --hostname 0.0.0.0",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:integration": "tsx tests/integration.ts",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "tsx prisma/seed.ts",
+    "worker": "tsx worker/index.ts",
+    "account:create": "tsx scripts/create-account.ts"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "better-auth": "^1.4.5",
+    "dotenv": "^17.2.3",
+    "jsqr": "^1.4.0",
+    "lucide-react": "^0.560.0",
+    "luxon": "^3.7.2",
+    "next": "^16.0.10",
+    "nodemailer": "^10.6.6",
+    "qrcode": "^1.5.4",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "sharp": "^0.35.6",
+    "zod": "^4.1.13"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.17",
+    "@testing-library/react": "^16.3.3",
+    "@types/luxon": "^3.7.1",
+    "@types/node": "^22.19.0",
+    "@types/nodemailer": "^8.0.2",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.0.10",
+    "jsdom": "^29.1.1",
+    "prettier": "^3.10.2",
+    "prisma": "^7.10.1",
+    "tailwindcss": "^4.1.17",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

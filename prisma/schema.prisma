@@ -1,0 +1,197 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+}
+model User {
+  id String @id
+  name String
+  email String @unique
+  emailVerified Boolean @default(false)
+  image String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sessions Session[]
+  accounts Account[]
+  memberships Membership[]
+}
+model Session {
+  id String @id
+  expiresAt DateTime
+  token String @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+}
+model Account {
+  id String @id
+  accountId String
+  providerId String
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  accessToken String?
+  refreshToken String?
+  idToken String?
+  accessTokenExpiresAt DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope String?
+  password String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model Verification {
+  id String @id
+  identifier String
+  value String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model Organization {
+  id String @id @default(cuid())
+  name String
+  timezone String @default("Africa/Casablanca")
+  memberships Membership[]
+}
+enum Role {
+  OWNER
+  MANAGER
+  TECHNICIAN
+}
+model Membership {
+  id String @id @default(cuid())
+  orgId String
+  userId String
+  role Role
+  org Organization @relation(fields:[orgId],references:[id])
+  user User @relation(fields:[userId],references:[id])
+  @@unique([orgId,userId])
+}
+model Equipment {
+  id String @id @default(cuid())
+  orgId String
+  name String
+  assetId String
+  category String
+  serialNumber String @default("")
+  location String
+  notes String @default("")
+  photoId String?
+  status String @default("OPERATIONAL")
+  archivedAt DateTime?
+  createdAt DateTime @default(now())
+  inspections Inspection[]
+  workOrders WorkOrder[]
+  schedules Schedule[]
+  @@unique([orgId,assetId])
+  @@index([orgId,archivedAt])
+}
+model Template {
+  id String @id @default(cuid())
+  orgId String
+  name String
+  version Int @default(1)
+  items Json
+  createdAt DateTime @default(now())
+  versions TemplateVersion[]
+  @@index([orgId])
+}
+model TemplateVersion {
+  templateId String
+  version Int
+  name String
+  items Json
+  publishedAt DateTime @default(now())
+  template Template @relation(fields:[templateId],references:[id],onDelete:Cascade)
+  @@id([templateId,version])
+}
+model Inspection {
+  id String @id @default(cuid())
+  orgId String
+  equipmentId String
+  equipment Equipment @relation(fields:[equipmentId],references:[id])
+  templateId String
+  templateName String
+  templateVersion Int
+  templateSnapshot Json
+  answers Json
+  inspectorId String
+  status String @default("DRAFT")
+  failed Boolean @default(false)
+  submittedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  workOrder WorkOrder?
+  @@index([orgId,equipmentId])
+}
+model WorkOrder {
+  id String @id @default(cuid())
+  orgId String
+  equipmentId String
+  equipment Equipment @relation(fields:[equipmentId],references:[id])
+  inspectionId String? @unique
+  inspection Inspection? @relation(fields:[inspectionId],references:[id])
+  title String
+  priority String @default("MEDIUM")
+  assigneeId String?
+  dueAt DateTime?
+  status String @default("OPEN")
+  completionNotes String @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([orgId,status])
+}
+model Activity {
+  id String @id @default(cuid())
+  orgId String
+  equipmentId String?
+  workOrderId String?
+  actorId String
+  kind String
+  message String
+  detail Json?
+  createdAt DateTime @default(now())
+  @@index([orgId,equipmentId,createdAt])
+}
+model Attachment {
+  id String @id @default(cuid())
+  orgId String
+  ownerId String
+  filename String
+  createdAt DateTime @default(now())
+  @@index([orgId])
+}
+model Schedule {
+  id String @id @default(cuid())
+  orgId String
+  equipmentId String
+  equipment Equipment @relation(fields:[equipmentId],references:[id])
+  templateId String
+  intervalDays Int
+  timezone String
+  nextDueAt DateTime
+  recipientId String
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  jobs ReminderJob[]
+  @@index([orgId,nextDueAt])
+}
+model ReminderJob {
+  id String @id @default(cuid())
+  scheduleId String
+  schedule Schedule @relation(fields:[scheduleId],references:[id])
+  dueAt DateTime
+  status String @default("PENDING")
+  attempts Int @default(0)
+  availableAt DateTime @default(now())
+  lockedAt DateTime?
+  lockToken String?
+  sentAt DateTime?
+  lastError String?
+  @@unique([scheduleId,dueAt])
+  @@index([status,availableAt])
+}
